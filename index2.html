@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>My Semester Journey Tracker</title>
+<meta name="claude:search" content="A semester tracker for university students with class routine, attendance percentage per course, class test marks and a to-do list with deadlines. Navy blue dashboard design.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+/* Layout: masthead, section tabs, one view at a time, credit footer */
+:root{color-scheme:dark;--bg:#0b1a33;--panel:#122444;--raise:#1a3059;--line:#2a426e;--fg:#e9eef8;--mute:#9fb0cd;--accent:#d8bd84;--ink:#0b1a33;--good:#7fc8a9;--bad:#e69a9a;
+--head:"Source Serif 4",Georgia,serif;--body:"Manrope",system-ui,sans-serif}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body)}
+*{box-sizing:border-box}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:28px 0}
+h1{font:600 clamp(1.6rem,5vw,2.3rem)/1.15 var(--head);margin:0;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:6px 0 18px}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+nav a{color:var(--mute);text-decoration:none;padding:10px 14px;font-weight:600;border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--fg);border-bottom-color:var(--accent)}
+main{padding-block:24px 40px;display:grid;gap:18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+h2{font:600 1.25rem var(--head);margin:0 0 12px}
+h3{font:600 1.05rem var(--head);margin:0}
+.mute{color:var(--mute)}.good{color:var(--good)}.bad{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.grow{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.btns,.form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+button,input,select{font:inherit;color:var(--fg);background:var(--raise);border:1px solid var(--line);border-radius:7px;padding:8px 12px;min-height:40px;max-width:100%}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+button.on-p{background:var(--good);border-color:var(--good);color:var(--ink)}
+button.on-a{background:var(--bad);border-color:var(--bad);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:grid;gap:4px;font-size:.82rem;color:var(--mute);min-width:0}
+label input,label select{color:var(--fg);font-size:.95rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font:600 1.8rem var(--head);font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--raise);border-radius:3px;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.pct{font:600 1.35rem var(--head);font-variant-numeric:tabular-nums;text-align:right}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.day{border:1px solid var(--line);border-radius:8px;padding:10px}
+.cls{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:.88rem;overflow-wrap:anywhere}
+.done{text-decoration:line-through;color:var(--mute)}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--accent)}
+.marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+.marks fieldset{border:1px solid var(--line);border-radius:8px;margin:0;padding:8px 10px;display:flex;gap:8px;min-width:0}
+.marks legend{font-size:.82rem;color:var(--mute)}
+.marks label{flex:1}.marks input{width:100%}
+#msg{color:var(--accent)}
+footer{border-top:1px solid var(--line);padding-block:20px 28px;color:var(--mute);font-size:.88rem;text-align:center}
+</style>
+<script>
+/* PASTE YOUR FIREBASE CONFIG HERE: replace these 8 lines with the block Firebase gives you */
+const firebaseConfig = {
+  apiKey: "AIzaSyD48cz_C8f6N2mhraX06mYyYtZq-ShmPX4",
+  authDomain: "semester-tracker-47.firebaseapp.com",
+  projectId: "semester-tracker-47",
+  storageBucket: "semester-tracker-47.firebasestorage.app",
+  messagingSenderId: "151230722526",
+  appId: "1:151230722526:web:929d59ebe0a2c25fe4ed4f"
+};
+</script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>My Semester Journey Tracker</h1><p class="sub" id="today"></p>
+<nav id="nav"></nav><div style="text-align:right;margin-top:10px"><button id="out" hidden>Sign out</button></div></header>
+<p id="msg" role="status"></p>
+<main id="main"><p class="mute">Loading your records.</p></main>
+<footer>Developed and built by Md Abir Hossain Saikat</footer>
+</div>
+<script>
+(()=>{
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const VIEWS={dashboard:"Dashboard",attendance:"Attendance",routine:"Routine",tests:"Class Tests",todo:"To-Do"};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dt=s=>new Date(s+"T12:00:00");
+const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const nice=s=>dt(s).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let today=iso(new Date());
+const defStart=add(today,-dt(today).getDay());
+const state={settings:{start:defStart,weeks:13,days:[0,1,2,3,4],saved:false},courses:{},tasks:{}};
+let ready=false,store=null,day=today,draft=null,armed="",extraD={},taskD={title:"",date:""},setD=null;
+
+/* storage */
+const queue={},pending={};
+function say(t){$("#msg").textContent=t}
+function write(kind,id,del){
+  const key=kind+"/"+id;pending[key]=(pending[key]||0)+1;
+  const data=del?null:JSON.parse(JSON.stringify(kind==="settings"?state.settings:state[kind][id]));
+  queue[key]=(queue[key]||Promise.resolve()).then(()=>store(kind,id,data))
+   .then(()=>say(""),()=>say("Your last change could not be saved. Check your connection and try it again."))
+   .finally(()=>pending[key]--);
+}
+function localMode(){
+  const K="semester-journey";
+  try{const s=JSON.parse(localStorage.getItem(K));if(s)Object.assign(state,s)}catch(e){}
+  store=async()=>{localStorage.setItem(K,JSON.stringify(state))};
+  ready=true;say("Saving in this browser only.");render();
+}
+const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+async function start(){
+  if(firebaseConfig.apiKey==="PASTE_HERE")return localMode();
+  let auth,fs;
+  try{
+    for(const n of ["app","auth","firestore"]) await loadScript("https://www.gstatic.com/firebasejs/13.5.1/firebase-"+n+"-compat.js");
+    firebase.initializeApp(firebaseConfig);auth=firebase.auth();fs=firebase.firestore();
+  }catch(e){return say("The online database could not be loaded. Check your connection and reload the page.")}
+  let signedIn=false;
+  auth.onAuthStateChanged(user=>{
+    if(user&&!signedIn){signedIn=true;$("#main").innerHTML='<p class="mute">Loading your records.</p>';
+      $("#out").hidden=false;$("#out").onclick=()=>auth.signOut().then(()=>location.reload());connect(fs,user.uid)}
+    else if(!user&&signedIn)location.reload();
+    else if(!user){$("#main").innerHTML='<section><h2>Sign in to continue</h2><p class="mute">Your records are saved to your Google account.</p><button class="primary" id="in">Sign in with Google</button></section>';
+      $("#in").onclick=()=>{say("");auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>say("Sign in failed ("+e.code+"). Please try again."))}}
+  });
+}
+function connect(db,id){
+  const base="users/"+id;
+  const refs={courses:db.collection(base+"/courses"),tasks:db.collection(base+"/tasks")};
+  const setRef=db.doc(base+"/meta/settings");
+  store=(kind,i,data)=>{const r=kind==="settings"?setRef:refs[kind].doc(i);return data?r.set(data):r.delete()};
+  const got={};
+  const timer=setTimeout(()=>say("Your saved records cannot be reached yet."),10000);
+  const mark=(k,snap)=>{if(!snap.metadata.fromCache)got[k]=1;
+    if(!ready&&got.s&&got.courses&&got.tasks){ready=true;clearTimeout(timer);say("")}
+    render()};
+  const fail=()=>{clearTimeout(timer);say("Your records could not be loaded. Reload the page to try again.")};
+  setRef.onSnapshot({includeMetadataChanges:true},s=>{if(s.exists&&!pending["settings/s"])state.settings=JSON.parse(JSON.stringify(s.data()));mark("s",s)},fail);
+  for(const kind of ["courses","tasks"]) refs[kind].onSnapshot({includeMetadataChanges:true},q=>{
+    const next={};q.docs.forEach(d=>next[d.id]=JSON.parse(JSON.stringify(d.data())));
+    for(const k in pending){const [kd,i]=k.split("/");if(kd===kind&&pending[k]){if(state[kind][i])next[i]=state[kind][i];else delete next[i]}}
+    state[kind]=next;mark(kind,q)},fail);
+}
+
+/* calculations */
+const courses=()=>Object.entries(state.courses).map(([id,c])=>({id,...c})).sort((a,b)=>a.name.localeCompare(b.name));
+const end=()=>add(state.settings.start,state.settings.weeks*7-1);
+function classes(c){
+  const out={},s=state.settings;
+  for(let d=s.start,l=end();d<=l;d=add(d,1)){const w=dt(d).getDay();
+    for(const x of c.slots)if(x.day===w)out[d+"_"+x.id]={key:d+"_"+x.id,date:d,start:x.start,end:x.end,room:x.room}}
+  for(const x of c.extras||[])out[x.date+"_"+x.id]={key:x.date+"_"+x.id,date:x.date,start:x.start,end:x.end,extra:x.id};
+  for(const [k,r] of Object.entries(c.records||{})){const d=k.split("_")[0];
+    if(!out[k]&&d>=s.start&&d<=end())out[k]={key:k,date:d,start:r.start,end:r.end,room:r.room};
+    if(out[k])out[k].st=r.st}
+  return Object.values(out).map(x=>({...x,c})).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+}
+function stats(c){
+  const l=classes(c),p=l.filter(x=>x.st==="p").length,a=l.filter(x=>x.st==="a").length;
+  return {p,a,held:p+a,pct:p+a?Math.round(p/(p+a)*1000)/10:null,
+    un:l.filter(x=>!x.st&&x.date<=today),total:l.filter(x=>x.st!=="c").length,cancel:l.filter(x=>x.st==="c").length,extra:(c.extras||[]).length};
+}
+const onDate=d=>courses().flatMap(c=>classes(c).filter(x=>x.date===d)).sort((a,b)=>a.start.localeCompare(b.start));
+const time=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return (h%12||12)+":"+String(m).padStart(2,"0")+(h<12?" AM":" PM")};
+const span=x=>time(x.start)+" to "+time(x.end);
+
+/* views */
+const empty=(t)=>`<p class="mute">${t}</p>`;
+const opt=(v,t,s)=>`<option value="${v}"${v==s?" selected":""}>${t}</option>`;
+const arm=(key,label,act,attrs)=>`<button data-act="${act}" ${attrs} data-arm="${key}">${armed===key?"Click again to confirm":label}</button>`;
+function classRow(x){
+  const k=`data-c="${x.c.id}" data-k="${x.key}"`,future=x.date>today;
+  return `<div class="row"><div class="grow"><strong>${esc(x.c.name)}</strong>${x.extra?' <span class="mute">(extra class)</span>':""}
+  <div class="mute">${span(x)}${x.room?", Room "+esc(x.room):""}</div></div><div class="btns">
+  ${x.st==="c"?`<span class="bad">Canceled</span><button data-act="mark" data-v="c" ${k}>Restore</button>`:
+  `${future?'<span class="mute">Upcoming</span>':`<button class="${x.st==="p"?"on-p":""}" aria-pressed="${x.st==="p"}" data-act="mark" data-v="p" ${k}>Present</button><button class="${x.st==="a"?"on-a":""}" aria-pressed="${x.st==="a"}" data-act="mark" data-v="a" ${k}>Absent</button>`}<button data-act="mark" data-v="c" ${k}>Cancel class</button>`}
+  ${x.extra?arm("x"+x.extra,"Remove","delExtra",`data-c="${x.c.id}" data-x="${x.extra}"`):""}</div></div>`;
+}
+function summary(){
+  const l=courses();if(!l.length)return empty('No courses yet. Add your first course in <a style="color:var(--accent)" href="#routine">Routine</a>.');
+  return l.map(c=>{const s=stats(c);return `<div class="row"><div class="grow"><strong>${esc(c.name)}</strong> <span class="mute">${esc(c.code)}</span>
+  <div class="mute">Attended ${s.p} of ${s.held} marked. ${s.total} classes in semester${s.extra?`, including ${s.extra} extra`:""}${s.cancel?`. ${s.cancel} canceled`:""}${s.un.length?`. ${s.un.length} not marked`:""}.</div>
+  <div class="bar"><i style="width:${s.pct||0}%"></i></div></div><div class="pct">${s.pct===null?'<span class="mute">No data</span>':s.pct+"%"}</div></div>`}).join("");
+}
+const taskRows=l=>l.map(t=>`<div class="row"><input type="checkbox" id="t${t.id}" data-ch="done" data-id="${t.id}"${t.done?" checked":""} aria-label="Completed">
+  <label class="grow" for="t${t.id}" style="font-size:.95rem"><span class="${t.done?"done":""}" style="color:${t.done?"":"var(--fg)"}">${esc(t.title)}</span>
+  <span class="${!t.done&&t.date<today?"bad":""}">Deadline: ${nice(t.date)}${!t.done&&t.date<today?" (overdue)":!t.done&&t.date===today?" (today)":""}</span></label>
+  ${arm("t"+t.id,"Delete","delTask",`data-id="${t.id}"`)}</div>`).join("");
+const tasks=done=>Object.entries(state.tasks).map(([id,t])=>({id,...t})).filter(t=>!!t.done===done).sort((a,b)=>a.date.localeCompare(b.date));
+
+const V={
+dashboard(){
+  const all=courses().map(stats),p=all.reduce((n,s)=>n+s.p,0),h=all.reduce((n,s)=>n+s.held,0),un=all.reduce((n,s)=>n+s.un.length,0);
+  const diff=Math.round((dt(today)-dt(state.settings.start))/864e5),w=Math.floor(diff/7)+1;
+  const now=onDate(today),open=tasks(false);
+  return `${state.settings.saved?"":`<section>First set your semester start date and class days in <a style="color:var(--accent)" href="#routine">Routine</a>.</section>`}
+  <div class="stats"><div class="stat">Overall attendance<b>${h?Math.round(p/h*1000)/10+"%":"No data"}</b></div>
+  <div class="stat">Semester week<b>${diff<0?"Not started":w>state.settings.weeks?"Completed":w+" of "+state.settings.weeks}</b></div>
+  <div class="stat">Classes not marked<b>${un}</b></div><div class="stat">Pending tasks<b>${open.length}</b></div></div>
+  <section><h2>Today's classes</h2>${now.length?now.map(classRow).join(""):empty("No classes today.")}</section>
+  <section><h2>Attendance by course</h2>${summary()}</section>
+  <section><h2>Next deadlines</h2>${open.length?taskRows(open.slice(0,4)):empty("No pending tasks.")}</section>`;
+},
+attendance(){
+  const l=onDate(day),cs=courses(),un=cs.flatMap(c=>stats(c).un);
+  const dates=[...new Set(un.map(x=>x.date))].sort();
+  return `<section><h2>${nice(day)}</h2><div class="form"><button data-act="shift" data-n="-1">Previous day</button>
+  <label>Date<input type="date" id="day" data-ch="day" value="${day}"></label><button data-act="shift" data-n="1">Next day</button><button data-act="now">Today</button></div>
+  <div style="margin-top:12px">${l.length?l.map(classRow).join(""):empty("No classes on this date.")}</div></section>
+  ${cs.length?`<section><h2>Add an extra class on this date</h2><form class="form" data-form="extra">
+  <label>Course<select id="xc" data-in="x.c">${cs.map(c=>opt(c.id,esc(c.name),extraD.c)).join("")}</select></label>
+  <label>Starts<input type="time" id="xs" data-in="x.start" value="${extraD.start||""}" required></label>
+  <label>Ends<input type="time" id="xe" data-in="x.end" value="${extraD.end||""}" required></label>
+  <button class="primary">Add extra class</button></form></section>`:""}
+  ${dates.length?`<section><h2>Dates waiting to be marked</h2><div class="btns">${dates.map(d=>`<button data-act="go" data-d="${d}">${dt(d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</button>`).join("")}</div></section>`:""}
+  <section><h2>Attendance by course</h2>${summary()}</section>`;
+},
+routine(){
+  const s=state.settings,cs=courses();setD=setD||{start:s.start,weeks:s.weeks,days:[...s.days]};
+  draft=draft||newDraft();
+  const week=s.days.map(d=>{const l=cs.flatMap(c=>c.slots.filter(x=>x.day===d).map(x=>({...x,c}))).sort((a,b)=>a.start.localeCompare(b.start));
+    return `<div class="day"><h3>${DAYS[d]}</h3>${l.length?l.map(x=>`<div class="cls"><strong>${esc(x.c.name)}</strong><br><span class="mute">${span(x)}${x.room?"<br>Room "+esc(x.room):""}</span></div>`).join(""):'<div class="cls mute">No class</div>'}</div>`}).join("");
+  return `<section><h2>Weekly class routine</h2><div class="week">${week}</div></section>
+  <section><h2>${draft.id?"Edit course":"Add a course"}</h2><form data-form="course">
+  <div class="form"><label class="grow">Course name<input id="cn" data-in="c.name" value="${esc(draft.name)}" required maxlength="80"></label>
+  <label>Course code<input id="cc" data-in="c.code" value="${esc(draft.code)}" maxlength="20"></label>
+  <label>Credit<select id="cr" data-ch="credit">${opt(3,"3 credit (3 classes a week)",draft.credit)}${opt(4,"4 credit (4 classes a week)",draft.credit)}</select></label></div>
+  ${draft.slots.slice(0,draft.credit).map((x,i)=>`<div class="form" style="margin-top:10px">
+  <label>Class ${i+1} day<select id="sd${i}" data-in="s.${i}.day">${s.days.map(d=>opt(d,DAYS[d],x.day)).join("")}</select></label>
+  <label>Starts<input type="time" id="ss${i}" data-in="s.${i}.start" value="${x.start}" required></label>
+  <label>Ends<input type="time" id="se${i}" data-in="s.${i}.end" value="${x.end}" required></label>
+  <label>Room<input id="sr${i}" data-in="s.${i}.room" value="${esc(x.room)}" maxlength="20" size="10"></label></div>`).join("")}
+  <div class="btns" style="margin-top:14px"><button class="primary">${draft.id?"Save changes":"Add course"}</button>${draft.id?'<button type="button" data-act="stop">Stop editing</button>':""}</div></form></section>
+  ${cs.length?`<section><h2>My courses</h2>${cs.map(c=>`<div class="row"><div class="grow"><strong>${esc(c.name)}</strong> <span class="mute">${esc(c.code)}, ${c.credit} credit</span></div>
+  <div class="btns"><button data-act="edit" data-c="${c.id}">Edit</button>${arm("c"+c.id,"Delete","delCourse",`data-c="${c.id}"`)}</div></div>`).join("")}</section>`:""}
+  <section><h2>Semester settings</h2><form data-form="settings"><div class="form">
+  <label>First day of classes<input type="date" id="st" data-in="g.start" value="${setD.start}" required></label>
+  <label>Weeks of classes<input type="number" id="wk" data-in="g.weeks" value="${setD.weeks}" min="1" max="30" required></label></div>
+  <p class="mute">Choose your 5 class days.</p><div class="btns">${DAYS.map((n,i)=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="dy${i}" data-ch="cday" data-n="${i}"${setD.days.includes(i)?" checked":""}>${n}</label>`).join("")}</div>
+  <div class="btns" style="margin-top:14px"><button class="primary">Save settings</button></div></form></section>`;
+},
+tests(){
+  const cs=courses();if(!cs.length)return `<section>${empty("Add a course in Routine to record class test marks.")}</section>`;
+  return cs.map(c=>{const t=c.tests||[],four=c.ct4||!!(t[3]&&(t[3].got!==""&&t[3].got!=null));
+    const done=t.slice(0,4).filter(x=>x&&x.got!==""&&x.got!=null&&+x.of>0);
+    const g=done.reduce((n,x)=>n+ +x.got,0),o=done.reduce((n,x)=>n+ +x.of,0);
+    return `<section><h2>${esc(c.name)} <span class="mute">${esc(c.code)}</span></h2>
+    <div>${done.length?`Total ${+g.toFixed(2)} out of ${+o.toFixed(2)} (${Math.round(g/o*1000)/10}%) from ${done.length} test${done.length>1?"s":""}`:'<span class="mute">No marks recorded</span>'}</div>
+    <div class="marks">${[0,1,2,3].slice(0,four?4:3).map(i=>`<fieldset><legend>Class Test ${i+1}</legend>
+    <label>Marks<input type="number" step="0.25" min="0" id="g${c.id}${i}" data-ch="test" data-c="${c.id}" data-i="${i}" data-f="got" value="${esc(t[i]?.got)}"></label>
+    <label>Out of<input type="number" step="1" min="1" id="o${c.id}${i}" data-ch="test" data-c="${c.id}" data-i="${i}" data-f="of" value="${esc(t[i]?.of??20)}"></label></fieldset>`).join("")}</div>
+    ${four?"":`<div class="btns" style="margin-top:10px"><button data-act="ct4" data-c="${c.id}">Add Class Test 4</button></div>`}</section>`}).join("");
+},
+todo(){
+  const o=tasks(false),d=tasks(true);
+  return `<section><h2>Add a task</h2><form class="form" data-form="task">
+  <label class="grow">Task<input id="tt" data-in="t.title" value="${esc(taskD.title)}" required maxlength="200"></label>
+  <label>Deadline<input type="date" id="td" data-in="t.date" value="${taskD.date}" required></label><button class="primary">Add task</button></form>
+  <p class="mute" id="dname">${taskD.date?nice(taskD.date):""}</p></section>
+  <section><h2>Pending</h2>${o.length?taskRows(o):empty("No pending tasks.")}</section>
+  ${d.length?`<section><h2>Completed</h2>${taskRows(d)}</section>`:""}`;
+}};
+function newDraft(){const d=state.settings.days;return{id:null,name:"",code:"",credit:3,slots:[0,1,2,3].map(i=>({id:uid()+i,day:d[i%d.length],start:"",end:"",room:""}))}}
+const view=()=>VIEWS[location.hash.slice(1)]?location.hash.slice(1):"dashboard";
+function render(){
+  today=iso(new Date());$("#today").textContent=nice(today);
+  $("#nav").innerHTML=Object.entries(VIEWS).map(([k,n])=>`<a href="#${k}"${k===view()?' aria-current="page"':""}>${n}</a>`).join("");
+  if(!ready)return;
+  const a=document.activeElement,id=a?.id,val=a?.value,typing=a&&a.matches("input:not([type=checkbox])");
+  $("#main").innerHTML=V[view()]();
+  const n=id&&document.getElementById(id);if(n){n.focus({preventScroll:true});if(typing)n.value=val}
+}
+const later=()=>setTimeout(render,0);
+
+/* events */
+function setRec(c,key,st){
+  const x=classes({id:c,...state.courses[c]}).find(y=>y.key===key);if(!x)return;
+  const r=state.courses[c].records||(state.courses[c].records={});
+  if(!st||x.st===st)delete r[key];else r[key]={st,start:x.start||"",end:x.end||"",room:x.room||""};
+  write("courses",c);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;const d=b.dataset;
+  if(d.arm&&armed!==d.arm){armed=d.arm;render();return}
+  armed="";
+  if(d.act==="mark")setRec(d.c,d.k,d.v);
+  if(d.act==="shift")day=add(day,+d.n);
+  if(d.act==="now")day=today;
+  if(d.act==="go"){day=d.d;scrollTo(0,0)}
+  if(d.act==="delExtra"){const c=state.courses[d.c];c.extras=c.extras.filter(x=>x.id!==d.x);for(const k in c.records)if(k.endsWith("_"+d.x))delete c.records[k];write("courses",d.c)}
+  if(d.act==="delTask"){delete state.tasks[d.id];write("tasks",d.id,true)}
+  if(d.act==="delCourse"){delete state.courses[d.c];write("courses",d.c,true);if(draft?.id===d.c)draft=null}
+  if(d.act==="edit"){const c=state.courses[d.c],n=newDraft();
+    draft={id:d.c,name:c.name,code:c.code,credit:c.credit,slots:n.slots.map((x,i)=>c.slots[i]?{...c.slots[i]}:x)};scrollTo(0,0)}
+  if(d.act==="stop")draft=null;
+  if(d.act==="ct4"){state.courses[d.c].ct4=true;write("courses",d.c)}
+  render();
+});
+document.addEventListener("input",e=>{
+  const p=e.target.dataset.in;if(!p)return;const [w,a,b]=p.split("."),v=e.target.value;
+  if(w==="x")extraD[a]=v;if(w==="t"){taskD[a]=v;if(a==="date")$("#dname").textContent=v?nice(v):""}
+  if(w==="g")setD[a]=v;if(w==="c")draft[a]=v;if(w==="s")draft.slots[+a][b]=b==="day"?+v:v;
+});
+document.addEventListener("change",e=>{
+  const t=e.target,d=t.dataset;if(!d.ch)return;
+  if(d.ch==="day"&&t.value)day=t.value;
+  if(d.ch==="credit")draft.credit=+t.value;
+  if(d.ch==="cday")setD.days=t.checked?[...setD.days,+d.n].sort():setD.days.filter(x=>x!==+d.n);
+  if(d.ch==="done"){state.tasks[d.id].done=t.checked;write("tasks",d.id)}
+  if(d.ch==="test"){const c=state.courses[d.c];c.tests=c.tests||[];
+    for(let i=0;i<=+d.i;i++)c.tests[i]=c.tests[i]||{got:"",of:20};
+    const next={...c.tests[+d.i],[d.f]:t.value};
+    if(next.got!==""&&(+next.got<0||+next.of<=0||+next.got>+next.of)){say("Marks must be between 0 and the total.");later();return}
+    c.tests[+d.i]=next;write("courses",d.c)}
+  later();
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();const f=e.target.dataset.form;say("");
+  if(f==="settings"){if(setD.days.length!==5)return say("Choose exactly 5 class days.");
+    state.settings={start:setD.start,weeks:Math.min(30,Math.max(1,Math.round(+setD.weeks))),days:[...setD.days],saved:true};write("settings","s");draft=null;say("Settings saved.")}
+  if(f==="course"){const name=draft.name.trim();if(!name)return say("Enter a course name.");
+    const slots=draft.slots.slice(0,draft.credit).map(x=>({...x,day:state.settings.days.includes(x.day)?x.day:state.settings.days[0]}));
+    if(slots.some(x=>x.end<=x.start))return say("Each class must end after it starts.");
+    const id=draft.id||uid(),old=state.courses[id]||{extras:[],records:{},tests:[]};
+    state.courses[id]={...old,name,code:draft.code.trim(),credit:draft.credit,slots};write("courses",id);draft=null}
+  if(f==="extra"){const c=extraD.c&&state.courses[extraD.c]?extraD.c:courses()[0].id;
+    if(extraD.end<=extraD.start)return say("The class must end after it starts.");
+    if(day<state.settings.start||day>end())return say("This date is outside the semester.");
+    (state.courses[c].extras||(state.courses[c].extras=[])).push({id:"x"+uid(),date:day,start:extraD.start,end:extraD.end});write("courses",c);extraD={}}
+  if(f==="task"){const title=taskD.title.trim();if(!title)return say("Enter a task.");
+    const id=uid();state.tasks[id]={title,date:taskD.date,done:false};write("tasks",id);taskD={title:"",date:""}}
+  render();
+});
+addEventListener("hashchange",()=>{armed="";setD=null;say("");render()});
+render();start();
+})();
+</script>
+</body>
+</html>
